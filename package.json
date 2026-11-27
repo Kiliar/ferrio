@@ -1,0 +1,14 @@
+{
+  "name": "ferrio",
+  "main": "index.js",
+  "types": "index.d.ts",
+  "binaryName": "node-gpiocdev",
+  "scripts": {
+    "build:arm": "napi build --platform --release --target armv7-unknown-linux-gnueabihf -x --no-js",
+    "build:arm64": "napi build --platform --release --target aarch64-unknown-linux-gnu -x --no-js",
+    "build": "npm run build:arm && npm run build:arm64"
+  },
+  "devDependencies": {
+    "@napi-rs/cli": "^3.11.1"
+  }
+}
