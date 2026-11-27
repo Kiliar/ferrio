@@ -140,3 +140,8 @@ Tooling:
 
 Out of scope: pad control (drive strength, slew rate) and buffer-based bit-banging. `rpio` does
 these by writing SoC registers directly, which the GPIO character device does not expose.
+
+## License
+
+Licensed under either of [Apache License, Version 2.0](LICENSE-APACHE) or
+[MIT license](LICENSE-MIT) at your option.
