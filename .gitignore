@@ -1,7 +1,9 @@
 /target
-/node_modules
+node_modules
 *.node
+*.tgz
 
 .idea/
 .DS_Store
 npm-debug.log*
+.junie

@@ -2,18 +2,43 @@
   "name": "ferrio",
   "main": "index.js",
   "types": "index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./index.d.mts",
+        "default": "./index.mjs"
+      },
+      "require": {
+        "types": "./index.d.ts",
+        "default": "./index.js"
+      }
+    }
+  },
   "binaryName": "ferrio",
   "version": "0.1.0",
   "license": "(Apache-2.0 OR MIT)",
   "repository": "github:Kiliar/ferrio",
-  "files": ["index.js", "index.d.ts", "*.node", "LICENSE-*"],
+  "files": [
+    "index.js",
+    "index.mjs",
+    "index.d.ts",
+    "index.d.mts",
+    "*.node",
+    "LICENSE-*"
+  ],
   "description": "GPIO for Node.js on Linux, written in Rust",
-  "os": ["linux"],
-  "cpu": ["arm", "arm64"],
+  "os": [
+    "linux"
+  ],
+  "cpu": [
+    "arm",
+    "arm64"
+  ],
   "scripts": {
     "build:arm": "napi build --platform --release --target armv7-unknown-linux-gnueabihf -x --no-js",
     "build:arm64": "napi build --platform --release --target aarch64-unknown-linux-gnu -x --no-js",
-    "build": "npm run build:arm && npm run build:arm64"
+    "build": "npm run build:arm && npm run build:arm64",
+    "build:package": "npm run build && npm pack"
   },
   "devDependencies": {
     "@napi-rs/cli": "^3.11.1"

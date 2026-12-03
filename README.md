@@ -23,8 +23,11 @@ Loading the module on any other platform or architecture throws an error.
 
 ## Usage
 
+The package ships both ES module and CommonJS entry points, with TypeScript typings for each:
+
 ```js
-const { GPIO } = require('ferrio')
+import { GPIO } from 'ferrio'
+// or: const { GPIO } = require('ferrio')
 
 const led = new GPIO.Pin({ pinNumber: 17, mode: 'Output' })
 led.write(true)

@@ -22,7 +22,7 @@ export declare namespace GPIO {
      * Rejects if the pin is an output, was created without `readEdge`, is closed,
      * or gets closed while waiting.
      */
-    readEdge(timeoutMs: number): Promise<boolean | null>
+    readEdge(timeoutMs: number): Promise<boolean | undefined | null>
   }
   /** Direction of a GPIO line. */
   export const enum PinMode {

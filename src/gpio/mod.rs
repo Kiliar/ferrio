@@ -4,18 +4,18 @@ mod chip;
 
 #[napi(js_name = "GPIO")]
 mod bindings {
-    use std::path::PathBuf;
-    use gpiocdev::line::{EdgeDetection, Value, EdgeKind};
+    use crate::error::to_js_error;
+    use crate::gpio::chip::open_default_chip;
     use gpiocdev::Request;
+    use gpiocdev::line::{EdgeDetection, EdgeKind, Value};
+    use gpiocdev::tokio::AsyncRequest;
     use napi::bindgen_prelude::*;
+    use std::path::PathBuf;
     use std::sync::Arc;
     use std::time::Duration;
-    use gpiocdev::tokio::AsyncRequest;
-    use tokio::time::sleep;
     use tokio::select;
+    use tokio::time::sleep;
     use tokio_util::sync::CancellationToken;
-    use crate::gpio::chip::open_default_chip;
-    use crate::error::to_js_error;
 
     const CONSUMER: &str = "node-gpio";
 
@@ -86,7 +86,9 @@ mod bindings {
 
             match (is_output, &options.read_edge) {
                 (true, _) => builder.as_output(options.initial_value.unwrap_or(false).into()),
-                (false, Some(edge)) => builder.as_input().with_edge_detection(to_edge_detection(edge)),
+                (false, Some(edge)) => builder
+                    .as_input()
+                    .with_edge_detection(to_edge_detection(edge)),
                 (false, None) => builder.as_input(),
             };
 
@@ -115,12 +117,13 @@ mod bindings {
 
         #[napi]
         /// Drives the line to the given logical value. Throws on an input pin.
-        pub  fn write(&self, value: bool) -> Result<()> {
+        pub fn write(&self, value: bool) -> Result<()> {
             if !self.is_output {
-                return Err(Error::from_reason("pin is requested as input"))
+                return Err(Error::from_reason("pin is requested as input"));
             }
 
-            self.request()?.set_value(self.pin_number, value.into())
+            self.request()?
+                .set_value(self.pin_number, value.into())
                 .map_err(to_js_error)
         }
 
@@ -133,8 +136,7 @@ mod bindings {
         }
 
         fn async_request(&self) -> Result<&Arc<AsyncRequest>> {
-            self
-                .request
+            self.request
                 .as_ref()
                 .ok_or_else(|| Error::from_reason(format!("pin {} is closed", self.pin_number)))
         }
@@ -151,33 +153,42 @@ mod bindings {
         ///
         /// Rejects if the pin is an output, was created without `readEdge`, is closed,
         /// or gets closed while waiting.
-        pub async fn read_edge(&self, timeout_ms: u32) -> Result<Option<bool>> {
-            let async_request = self
-                .async_request()?
-                .clone();
+        pub fn read_edge<'env>(
+            &self,
+            env: &'env Env,
+            timeout_ms: u32,
+        ) -> Result<PromiseRaw<'env, Option<bool>>> {
+            let async_request = self.async_request()?.clone();
 
             if self.is_output {
-                return Err(Error::from_reason(format!("Edge reading unavailable on pin {}: pin is set to output", self.pin_number)));
+                return Err(Error::from_reason(format!(
+                    "Edge reading unavailable on pin {}: pin is set to output",
+                    self.pin_number
+                )));
             }
 
             if self.edge.is_none() {
-                return Err(Error::from_reason(format!("Edge reading unavailable on pin {}: reading edge is not set", self.pin_number)));
+                return Err(Error::from_reason(format!(
+                    "Edge reading unavailable on pin {}: reading edge is not set",
+                    self.pin_number
+                )));
             }
 
             let cancel = self.cancel.clone();
+            let pin_number = self.pin_number;
 
-            select! {
-                _ = cancel.cancelled() => Err(Error::from_reason(format!("pin {} is closed", self.pin_number))),
+            env.spawn_future(async move {
+                select! {
+                _ = cancel.cancelled() => Err(Error::from_reason(format!("pin {} is closed", pin_number))),
                 _ = sleep(Duration::from_millis(timeout_ms.into())) => Ok(None),
                 event = async_request.read_edge_event() => {
                     let kind = event.map_err(to_js_error)?.kind;
                     Ok(Some(kind == EdgeKind::Rising))
                 },
             }
+            })
         }
     }
-
-
 
     fn to_edge_detection(edge: &ReadEdge) -> EdgeDetection {
         match edge {
@@ -186,5 +197,4 @@ mod bindings {
             ReadEdge::Both => EdgeDetection::BothEdges,
         }
     }
-
 }
