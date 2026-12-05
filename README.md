@@ -26,21 +26,21 @@ Loading the module on any other platform or architecture throws an error.
 The package ships both ES module and CommonJS entry points, with TypeScript typings for each:
 
 ```js
-import { GPIO } from 'ferrio'
+import {GPIO} from 'ferrio'
 // or: const { GPIO } = require('ferrio')
 
-const led = new GPIO.Pin({ pinNumber: 17, mode: 'Output' })
+const led = new GPIO.Pin({pinNumber: 17, mode: 'Output'})
 led.write(true)
 led.close()
 
-const button = new GPIO.Pin({ pinNumber: 27, mode: 'Input', readEdge: 'Both' })
+const button = new GPIO.Pin({pinNumber: 27, mode: 'Input', readEdge: 'Both'})
 console.log(button.read())
 
 const value = await button.readEdge(5000)
 if (value === null) {
-  console.log('no edge within 5 s')
+    console.log('no edge within 5 s')
 } else {
-  console.log(value ? 'pressed' : 'released')
+    console.log(value ? 'pressed' : 'released')
 }
 button.close()
 ```
@@ -52,14 +52,14 @@ button.close()
 Requests the line from the kernel and holds it until `close()` is called. Throws if the chip cannot
 be opened or the line is already in use.
 
-| Option         | Type                              | Description                                                                 |
-|----------------|-----------------------------------|-----------------------------------------------------------------------------|
-| `pinNumber`    | `number`                          | Line offset on the chip. On a Raspberry Pi this is the BCM GPIO number, not the header pin number. |
-| `mode`         | `'Input' \| 'Output'`             | Direction of the line.                                                      |
-| `chip`         | `string` (optional)               | Path to the chip, for example `/dev/gpiochip4`. See [Default chip](#default-chip). |
-| `readEdge`     | `'Rising' \| 'Falling' \| 'Both'` (optional) | Edges to detect. Input pins only; required for `readEdge()`.     |
-| `initialValue` | `boolean` (optional)              | Value driven as soon as the line is requested. Output pins only, defaults to `false`. |
-| `inverted`     | `boolean` (optional)              | Treats a low physical level as active.                                      |
+| Option         | Type                                         | Description                                                                                        |
+|----------------|----------------------------------------------|----------------------------------------------------------------------------------------------------|
+| `pinNumber`    | `number`                                     | Line offset on the chip. On a Raspberry Pi this is the BCM GPIO number, not the header pin number. |
+| `mode`         | `'Input' \| 'Output'`                        | Direction of the line.                                                                             |
+| `chip`         | `string` (optional)                          | Path to the chip, for example `/dev/gpiochip4`. See [Default chip](#default-chip).                 |
+| `readEdge`     | `'Rising' \| 'Falling' \| 'Both'` (optional) | Edges to detect. Input pins only; required for `readEdge()`.                                       |
+| `initialValue` | `boolean` (optional)                         | Value driven as soon as the line is requested. Output pins only, defaults to `false`.              |
+| `inverted`     | `boolean` (optional)                         | Treats a low physical level as active.                                                             |
 
 All values are logical: `true` means active, which is a high level unless `inverted` is set.
 
@@ -120,8 +120,8 @@ Done:
 
 GPIO:
 
-- [ ] Bias: pull-up, pull-down, disabled
-- [ ] Debounce period for inputs
+- [X] Bias: pull-up, pull-down, disabled
+- [x] Debounce period for inputs
 - [ ] Switching a pin between input and output without reopening it
 - [ ] Reading and writing several lines in one request
 - [ ] Edge events as a stream with a callback, instead of one promise per event
