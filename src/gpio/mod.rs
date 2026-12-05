@@ -1,15 +1,13 @@
-use napi_derive::napi;
-
 mod chip;
 
-#[napi(js_name = "GPIO")]
 mod bindings {
     use crate::error::to_js_error;
     use crate::gpio::chip::open_default_chip;
     use gpiocdev::Request;
-    use gpiocdev::line::{EdgeDetection, EdgeKind, Value};
+    use gpiocdev::line::{Bias, EdgeDetection, EdgeKind, Value};
     use gpiocdev::tokio::AsyncRequest;
     use napi::bindgen_prelude::*;
+    use napi_derive::napi;
     use std::path::PathBuf;
     use std::sync::Arc;
     use std::time::Duration;
@@ -35,21 +33,39 @@ mod bindings {
         Both,
     }
 
+    #[napi(string_enum)]
+    pub enum PinBias {
+        PullUp,
+        PullDown,
+        Disabled,
+    }
+
     #[napi(object)]
     pub struct PinOptions {
         /// Line offset on the chip. On a Raspberry Pi this is the BCM GPIO number,
         /// not the header pin number.
         pub pin_number: u32,
+        #[napi(ts_type = "PinMode | `${PinMode}`")]
+        /// Operating mode for selected pin.
+        /// Input - to read value
+        /// Output - to write value
         pub mode: PinMode,
         /// Path to the GPIO chip, for example `/dev/gpiochip4`.
         /// Defaults to `/dev/gpiochip0` when it is a Raspberry Pi SoC GPIO controller.
         pub chip: Option<String>,
+        #[napi(ts_type = "ReadEdge | `${ReadEdge}`")]
         /// Edge detection, input pins only.
         pub read_edge: Option<ReadEdge>,
         /// Logical state driven on request, output pins only. Defaults to inactive.
         pub initial_value: Option<bool>,
         /// Treats low physical level as active.
         pub inverted: Option<bool>,
+        /// Set the debounce period in milliseconds for the selected Pin.
+        /// A value of zero means no debounce.
+        pub debounce_period: Option<f64>,
+        #[napi(ts_type = "PinBias | `${PinBias}`")]
+        /// Set the bias setting for the selected pin.
+        pub bias: Option<PinBias>,
     }
 
     #[napi]
@@ -74,11 +90,15 @@ mod bindings {
                 None => open_default_chip()?,
             };
 
+            let debounce_micros = (options.debounce_period.unwrap_or(0.0) * 1000.0) as u32;
+
             let mut builder = Request::builder();
             builder
                 .on_chip(chip)
                 .with_consumer(CONSUMER)
-                .with_line(options.pin_number);
+                .with_line(options.pin_number)
+                .with_debounce_period(Duration::from_micros(debounce_micros.into()))
+                .with_bias(to_bias(&options.bias));
 
             if options.inverted.unwrap_or(false) {
                 builder.as_active_low();
@@ -195,6 +215,15 @@ mod bindings {
             ReadEdge::Rising => EdgeDetection::RisingEdge,
             ReadEdge::Falling => EdgeDetection::FallingEdge,
             ReadEdge::Both => EdgeDetection::BothEdges,
+        }
+    }
+
+    fn to_bias(bias: &Option<PinBias>) -> Bias {
+        match bias.as_ref() {
+            Some(PinBias::Disabled) => Bias::Disabled,
+            Some(PinBias::PullDown) => Bias::PullDown,
+            Some(PinBias::PullUp) => Bias::PullUp,
+            None => Bias::Disabled,
         }
     }
 }

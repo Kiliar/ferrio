@@ -1,0 +1,17 @@
+{
+  "name": "ferrio-example",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc",
+    "start": "tsx src/main.ts"
+  },
+  "dependencies": {
+    "ferrio": "file:.."
+  },
+  "devDependencies": {
+    "@types/node": "^22",
+    "typescript": "^5",
+    "tsx": "^4.23.15"
+  }
+}

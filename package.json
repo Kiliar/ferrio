@@ -1,16 +1,16 @@
 {
   "name": "ferrio",
-  "main": "index.js",
-  "types": "index.d.ts",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
   "exports": {
     ".": {
       "import": {
-        "types": "./index.d.mts",
-        "default": "./index.mjs"
+        "types": "./dist/index.d.mts",
+        "default": "./dist/index.mjs"
       },
       "require": {
-        "types": "./index.d.ts",
-        "default": "./index.js"
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
       }
     }
   },
@@ -19,11 +19,11 @@
   "license": "(Apache-2.0 OR MIT)",
   "repository": "github:Kiliar/ferrio",
   "files": [
-    "index.js",
-    "index.mjs",
-    "index.d.ts",
-    "index.d.mts",
-    "*.node",
+    "dist/index.js",
+    "dist/index.mjs",
+    "dist/index.d.ts",
+    "dist/index.d.mts",
+    "dist/*.node",
     "LICENSE-*"
   ],
   "description": "GPIO for Node.js on Linux, written in Rust",
@@ -35,8 +35,8 @@
     "arm64"
   ],
   "scripts": {
-    "build:arm": "napi build --platform --release --target armv7-unknown-linux-gnueabihf -x --no-js",
-    "build:arm64": "napi build --platform --release --target aarch64-unknown-linux-gnu -x --no-js",
+    "build:arm": "napi build --platform --release --target armv7-unknown-linux-gnueabihf -x --no-js -o ./dist/",
+    "build:arm64": "napi build --platform --release --target aarch64-unknown-linux-gnu -x --no-js -o ./dist/",
     "build": "npm run build:arm && npm run build:arm64",
     "build:package": "npm run build && npm pack"
   },

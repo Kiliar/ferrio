@@ -18,5 +18,9 @@ pub(crate) fn open_default_chip() -> Result<PathBuf> {
 }
 
 fn chip_label(path: &Path) -> Option<String> {
-    Chip::from_path(path).ok()?.info().ok().map(|info| info.label)
+    Chip::from_path(path)
+        .ok()?
+        .info()
+        .ok()
+        .map(|info| info.label)
 }
